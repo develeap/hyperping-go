@@ -1,6 +1,6 @@
 module github.com/develeap/hyperping-go/tools/cmd/scraper
 
-go 1.26.2
+go 1.26.12
 
 require (
 	github.com/PuerkitoBio/goquery v1.13.0
@@ -39,6 +39,6 @@ require (
 	github.com/ysmood/gson v0.7.3 // indirect
 	github.com/ysmood/leakless v0.9.0 // indirect
 	github.com/zclconf/go-cty v1.18.0 // indirect
-	golang.org/x/net v0.58.0 // indirect
-	golang.org/x/text v0.41.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 )
