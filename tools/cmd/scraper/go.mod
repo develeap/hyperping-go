@@ -9,7 +9,7 @@ require (
 	github.com/google/go-github/v68 v68.0.0
 	github.com/hashicorp/terraform-json v0.28.0
 	github.com/oasdiff/oasdiff v1.31.0
-	golang.org/x/oauth2 v0.36.0
+	golang.org/x/oauth2 v0.37.0
 	golang.org/x/time v0.15.0
 	gopkg.in/yaml.v3 v3.0.1
 )
