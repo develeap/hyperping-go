@@ -27,14 +27,22 @@ type DiscoveredURL struct {
 	Section string // Top-level resource section, e.g. "monitors"
 }
 
-// sitemapXML is used to decode sitemap.xml.
+// sitemapXML is used to decode a sitemap.xml <urlset> or <sitemapindex>.
 type sitemapXML struct {
-	URLs []struct {
-		Loc string `xml:"loc"`
-	} `xml:"url"`
+	XMLName  xml.Name
+	URLs     []sitemapLoc `xml:"url"`
+	Sitemaps []sitemapLoc `xml:"sitemap"`
 }
 
+type sitemapLoc struct {
+	Loc string `xml:"loc"`
+}
+
+// maxSitemapDepth bounds how many levels of sitemap index are followed.
+const maxSitemapDepth = 3
+
 // DiscoverFromSitemap fetches the Hyperping sitemap and returns all /docs/api/* entries.
+// A sitemap index is followed to its child sitemaps.
 // Pass an empty string to use the default sitemap URL.
 func DiscoverFromSitemap(sitemapURL string) ([]DiscoveredURL, error) {
 	if sitemapURL == "" {
@@ -42,6 +50,17 @@ func DiscoverFromSitemap(sitemapURL string) ([]DiscoveredURL, error) {
 	}
 
 	client := &http.Client{Timeout: httpTimeout}
+	locs, err := collectLocs(client, sitemapURL, 0)
+	if err != nil {
+		return nil, err
+	}
+
+	return filterAPIURLs(sitemapXML{URLs: locs}), nil
+}
+
+// collectLocs returns every <url><loc> under sitemapURL, recursing into
+// <sitemapindex> entries.
+func collectLocs(client *http.Client, sitemapURL string, depth int) ([]sitemapLoc, error) {
 	resp, err := client.Get(sitemapURL)
 	if err != nil {
 		return nil, fmt.Errorf("discovery: fetch sitemap: %w", err)
@@ -49,7 +68,7 @@ func DiscoverFromSitemap(sitemapURL string) ([]DiscoveredURL, error) {
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("discovery: sitemap returned HTTP %d", resp.StatusCode)
+		return nil, fmt.Errorf("discovery: sitemap %s returned HTTP %d", sitemapURL, resp.StatusCode)
 	}
 
 	var sm sitemapXML
@@ -57,7 +76,18 @@ func DiscoverFromSitemap(sitemapURL string) ([]DiscoveredURL, error) {
 		return nil, fmt.Errorf("discovery: parse sitemap XML: %w", err)
 	}
 
-	return filterAPIURLs(sm), nil
+	locs := sm.URLs
+	if len(sm.Sitemaps) > 0 && depth < maxSitemapDepth {
+		for _, child := range sm.Sitemaps {
+			childLocs, err := collectLocs(client, child.Loc, depth+1)
+			if err != nil {
+				return nil, err
+			}
+			locs = append(locs, childLocs...)
+		}
+	}
+
+	return locs, nil
 }
 
 // filterAPIURLs extracts /docs/api/* entries and converts them to DiscoveredURL.
