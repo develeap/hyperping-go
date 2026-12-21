@@ -1,16 +1,27 @@
 # hyperping-go
 
+> **This repository is deprecated and archived.** The Go client is now maintained by Hyperping at
+> **[github.com/hyperping/hyperping-go](https://github.com/hyperping/hyperping-go)**. Please switch to it:
+>
+> ```bash
+> go get github.com/hyperping/hyperping-go@latest
+> ```
+>
+> Replace `github.com/develeap/hyperping-go` with `github.com/hyperping/hyperping-go` in your imports and `go.mod`.
+> The API is the same; the official module is newer (v0.11.0) and adds many endpoints. Existing
+> `github.com/develeap/hyperping-go` versions stay downloadable, but receive no further updates.
+
 Go client library for the [Hyperping](https://hyperping.io) uptime monitoring API.
 
 Used as the shared HTTP client by:
 
-- [terraform-provider-hyperping](https://github.com/develeap/terraform-provider-hyperping)
+- [terraform-provider-hyperping](https://github.com/hyperping/terraform-provider-hyperping)
 - [hyperping-exporter](https://github.com/develeap/hyperping-exporter)
 
 ## Installation
 
 ```bash
-go get github.com/develeap/hyperping-go@latest
+go get github.com/hyperping/hyperping-go@latest
 ```
 
 ## Usage
