@@ -1,3 +1,5 @@
+// Deprecated: this module has moved to github.com/hyperping/hyperping-go, which is maintained by Hyperping.
+// Use that module instead; this one receives no further updates.
 module github.com/develeap/hyperping-go
 
 go 1.26
