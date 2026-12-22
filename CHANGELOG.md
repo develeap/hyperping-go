@@ -35,7 +35,7 @@ the last release: the module is deprecated in favour of `github.com/hyperping/hy
 - `IterMonitors`, `IterIncidents` and `IterStatusPages` returning `iter.Seq2`.
 - Typed error wrappers with request-id surfacing (`HyperpingRateLimitError`, `HyperpingAuthError`,
   `HyperpingNotFoundError`, `HyperpingValidationError`).
-- MCP `CreateMonitor`, `UpdateMonitor` and `DeleteMonitor` write tools.
+- MCP `DeleteMonitor` write tool (`CreateMonitor` and `UpdateMonitor` were reworked, see Changed).
 - Canonical `openapi.yaml` (OpenAPI 3.1.0) with CI lint and release artifact.
 - Canonical mock server under `testdata/mockserver`.
 - Tracing tests and an OpenAPI spec conformance test.

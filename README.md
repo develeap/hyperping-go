@@ -46,7 +46,7 @@ func main() {
     }
 
     for _, m := range monitors {
-        fmt.Printf("%s: down=%v\n", m.Name, m.Down)
+        fmt.Printf("%s: status=%s\n", m.Name, m.Status)
     }
 }
 ```
