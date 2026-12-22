@@ -7,6 +7,52 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-21
+
+Tagged on `main` after about six months of unreleased work (merged 2026-06-13 onward) plus dependency updates. This is
+the last release: the module is deprecated in favour of `github.com/hyperping/hyperping-go`.
+
+### Changed (BREAKING)
+
+- **REST errors are now typed wrappers.** Responses with status 429, 401/403, 404 and 400/422 return
+  `*HyperpingRateLimitError`, `*HyperpingAuthError`, `*HyperpingNotFoundError` and `*HyperpingValidationError`
+  instead of a bare `*APIError`. Each carries the `X-Request-Id` as `RequestID` and unwraps to the `*APIError`, so
+  `errors.As` and the `Is*` helpers keep working, but a direct type assertion `err.(*APIError)` no longer matches.
+- **Interfaces gained methods.** `MonitorAPI` gains `IterMonitors`, `IncidentAPI` gains `IterIncidents` and
+  `StatusPageAPI` gains `IterStatusPages`, so existing hand-written mocks of these interfaces (and `HyperpingAPI`) stop
+  compiling.
+- **MCP monitor write requests redefined.** `MCPCreateMonitorRequest` and `MCPUpdateMonitorRequest` now match the
+  server's input schema: `Method string` became `HTTPMethod *string`, `Frequency int` became
+  `CheckFrequency *float64`, `ExpectedStatus int` became `ExpectedStatusCode *string`, `Keyword string` became
+  `RequiredKeyword *string`, `Headers map[string]string` became `RequestHeaders []MCPRequestHeader`, and
+  `EscalationPolicy` is now `*string`. New optional fields were added (`Protocol`, `Port`, `FollowRedirects`,
+  `Timeout`, `RequestBody`, `Paused`, `AlertsWait`, DNS fields, `GroupID`). Callers must update their struct literals.
+- **New module requirements.** `go.mod` now requires `go.opentelemetry.io/otel`, `otel/sdk`, `otel/trace` and
+  `gopkg.in/yaml.v3` directly, and `github.com/stretchr/testify` 1.12.1.
+
+### Added
+
+- `IterMonitors`, `IterIncidents` and `IterStatusPages` returning `iter.Seq2`.
+- Typed error wrappers with request-id surfacing (`HyperpingRateLimitError`, `HyperpingAuthError`,
+  `HyperpingNotFoundError`, `HyperpingValidationError`).
+- MCP `CreateMonitor`, `UpdateMonitor` and `DeleteMonitor` write tools.
+- Canonical `openapi.yaml` (OpenAPI 3.1.0) with CI lint and release artifact.
+- Canonical mock server under `testdata/mockserver`.
+- Tracing tests and an OpenAPI spec conformance test.
+
+### Fixed
+
+- Scraper tool follows sitemap indexes.
+
+### Security
+
+- Go toolchain and `golang.org/x/net` bumped to clear `govulncheck` findings in the scraper tool.
+
+### Deprecated
+
+- The module is deprecated: `go.mod` carries a `Deprecated:` directive and the README points to
+  `github.com/hyperping/hyperping-go`.
+
 ## [0.7.1] - 2026-06-09
 
 ### Fixed
@@ -202,6 +248,16 @@ resp, err := mcp.GetMonitorMtta(ctx, now.Add(-24*time.Hour), now, monitorUUID)
 The exporter's existing 47-series `hyperping_monitor_mtta_seconds` will
 begin emitting real (non-zero) values after the migration.
 
+## [0.6.3] - 2026-06-07
+
+### Fixed
+
+- **HTTP/2 ALPN advertised without handler (CRITICAL).** The `httpTransport.Clone()` introduced in v0.6.2's
+  transport-bypass audit fix inherited `NextProtos: ["h2", "http/1.1"]` but not an HTTP/2 handler, so all HTTPS calls
+  to non-localhost servers failed with `malformed HTTP response`. Fixed by setting `ForceAttemptHTTP2 = true` on the
+  cloned transport; the TLS hardening (TLS 1.2 minimum, AEAD cipher suites) is preserved. Affects both
+  `NewClient` and `NewMcpTransport`.
+
 ## [0.6.2] - 2026-05-31
 
 ### Security
@@ -287,14 +343,14 @@ begin emitting real (non-zero) values after the migration.
 - MCP client (`MCPClient`): high-level typed wrapper exposing all 30 MCP tools (25 read, 5 write).
 - `mcp_models.go`: typed structs for all MCP responses (`StatusSummary`, `ResponseTimeReport`, `MttaReport`, `MttrReport`, `MonitorAnomaly`, `ProbeLogResponse`, `AlertHistory`, `OnCallSchedule`, `EscalationPolicy`, `Integration`, and more).
 
-## [0.2.1] - 2026-04-14
+## [0.2.1] - 2026-04-17
 
 ### Fixed
 
 - `parseOutageListResponse` and `parseMaintenanceListResponse` now preserve `HasNextPage` from the API response instead of always returning `false` on empty pages.
 - Circuit breaker timeout increased from 5s to 30s to match realistic API response times.
 
-## [0.2.0] - 2026-04-10
+## [0.2.0] - 2026-04-17
 
 ### Added
 
@@ -302,7 +358,7 @@ begin emitting real (non-zero) values after the migration.
 - Retry with exponential backoff on 5xx responses across all REST client methods.
 - Pagination helpers: `HasNextPage` field propagated correctly through list responses.
 
-## [0.1.0] - 2026-04-01
+## [0.1.0] - 2026-04-06
 
 ### Added
 

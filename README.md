@@ -8,8 +8,8 @@
 > ```
 >
 > Replace `github.com/develeap/hyperping-go` with `github.com/hyperping/hyperping-go` in your imports and `go.mod`.
-> The API is the same; the official module is newer (v0.11.0) and adds many endpoints. Existing
-> `github.com/develeap/hyperping-go` versions stay downloadable, but receive no further updates.
+> Existing `github.com/develeap/hyperping-go` versions stay downloadable, but receive no further updates.
+> The official module is not a drop-in replacement; see [Migration notes](#migration-notes).
 
 Go client library for the [Hyperping](https://hyperping.io) uptime monitoring API.
 
@@ -34,7 +34,7 @@ import (
     "fmt"
     "log"
 
-    hyperping "github.com/develeap/hyperping-go"
+    hyperping "github.com/hyperping/hyperping-go"
 )
 
 func main() {
@@ -50,6 +50,16 @@ func main() {
     }
 }
 ```
+
+## Migration notes
+
+Differences between this module's last release (v0.7.2) and the official module (v0.11.0) that can break existing code:
+
+- **Interfaces:** `HyperpingAPI` now also embeds `SSOConnectionAPI`, `EscalationPolicyAPI`, `ScheduleAPI`, `TeamMemberAPI`, `IntegrationAPI` and `ProjectSettingsAPI`. Hand-written fakes of `HyperpingAPI` stop compiling until they implement the new methods.
+- **Status pages:** `CreateStatusPageSection.Name` changed from `string` to `interface{}` (a plain string or a language-to-text map).
+- **Monitors:** `UpdateMonitor` now calls `req.Validate()` and can return a client-side error before any request is sent. `AllowedProtocols` gains `"browser"`.
+- **Healthchecks:** `Healthcheck.GetTimezone()` now prefers `Tz` over `Timezone`. `Period` and `GracePeriod` are documented as minutes (this module documented seconds); check any code that assumed seconds.
+- **Outages:** `CreateOutageRequest` fields are now `omitempty`, so `StatusCode: 0` is no longer sent.
 
 ## API Coverage
 
@@ -142,4 +152,4 @@ func (m *MockMonitorAPI) ListMonitors(ctx context.Context) ([]hyperping.Monitor,
 
 ## License
 
-MIT. Maintained by [Develeap](https://develeap.com).
+MIT, see [LICENSE](LICENSE). Originally developed by [Develeap](https://develeap.com); now deprecated in favour of the [official module](https://github.com/hyperping/hyperping-go).
